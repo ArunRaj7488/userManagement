@@ -1,22 +1,30 @@
+
 package com.example.usermanagement.dto;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public class UserRequest {
 
     @NotBlank(message = "Name is required")
+    @Size(max = 100, message = "Name cannot exceed 100 characters")
     private String name;
 
     @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email")
+    @Email(message = "Enter a valid email address")
+    @Size(max = 150)
     private String email;
 
-    @NotNull(message = "Age is required")
-    @Min(value = 18, message = "Age must be at least 18")
-    private Integer age;
+    @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^[6-9]\\d{9}$",
+             message = "Enter a valid 10-digit Indian mobile number")
+    private String phone;
+
+    @NotBlank(message = "Address is required")
+    @Size(max = 255)
+    private String address;
 
     public UserRequest() {
     }
@@ -37,11 +45,19 @@ public class UserRequest {
         this.email = email;
     }
 
-    public Integer getAge() {
-        return age;
+    public String getPhone() {
+        return phone;
     }
 
-    public void setAge(Integer age) {
-        this.age = age;
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 }

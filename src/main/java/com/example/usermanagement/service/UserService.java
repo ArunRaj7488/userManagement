@@ -1,3 +1,4 @@
+
 package com.example.usermanagement.service;
 
 import com.example.usermanagement.dto.UserRequest;
@@ -8,7 +9,6 @@ import com.example.usermanagement.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
@@ -23,24 +23,9 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    // CREATE USER
-    public UserResponse createUser(UserRequest request) {
-
-        User user = new User();
-
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        user.setAge(request.getAge());
-
-        User savedUser = userRepository.save(user);
-
-        return convertToResponse(savedUser);
-    }
-
     // GET ALL USERS
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
-
         return userRepository.findAll()
                 .stream()
                 .map(this::convertToResponse)
@@ -52,32 +37,27 @@ public class UserService {
     public UserResponse getUserById(Long id) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User not found with ID: " + id
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found with ID: " + id
+                ));
 
         return convertToResponse(user);
     }
 
     // UPDATE USER
-    public UserResponse updateUser(
-            Long id,
-            UserRequest request) {
+    public UserResponse updateUser(Long id, UserRequest request) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User not found with ID: " + id
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found with ID: " + id
+                ));
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setAge(request.getAge());
+        user.setPhone(request.getPhone());
+        user.setAddress(request.getAddress());
 
         User updatedUser = userRepository.save(user);
 
@@ -97,6 +77,17 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
+    // GET USERS BY ROLE ID
+    @Transactional(readOnly = true)
+    public List<UserResponse> getUsersByRoleId(Long roleId) {
+
+        List<User> users = userRepository.findUsersWithRole(roleId);
+
+        return users.stream()
+                .map(this::convertToResponse)
+                .toList();
+    }
+
     // CONVERT ENTITY TO RESPONSE DTO
     private UserResponse convertToResponse(User user) {
 
@@ -104,7 +95,10 @@ public class UserService {
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
-                user.getAge()
+                user.getPhone(),
+                user.getAddress(),
+                user.getRole().getId(),
+                user.getRole().getName()
         );
     }
 }
